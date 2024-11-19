@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.security.PublicKey;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -30,6 +31,10 @@ import java.util.Set;
 public class DynamicRestController {
     @Autowired
     private DynamicWriteService dynamicWriteService;
+    /**
+     * 发布动态
+     * @return
+     */
     @Permission(role = UserRole.LOGIN)
     @PostMapping(path = "post")
     @MdcDot(bizCode = "#req.dynamicId")
@@ -38,6 +43,20 @@ public class DynamicRestController {
         log.info("DynamicPostReq:{}",req);
         Long id=dynamicWriteService.saveDynamic(req, ReqInfoContext.getReqInfo().getUserId());
         log.info("Dynamicid:{}",id);
+    }
+
+    /**
+     * 删除动态
+     * @return
+     */
+    @Permission(role = UserRole.LOGIN)
+    @RequestMapping(path = "delete")
+    @MdcDot(bizCode = "#dynamicId")
+    public void delete(@RequestParam("dynamicId") Long dynamicId, HttpServletResponse response) throws IOException {
+        log.info("delete");
+        log.info("dynamicId:{}",dynamicId);
+        dynamicWriteService.deleteDynamic(dynamicId, ReqInfoContext.getReqInfo().getUserId());
+        log.info("删除成功");
     }
 
 }

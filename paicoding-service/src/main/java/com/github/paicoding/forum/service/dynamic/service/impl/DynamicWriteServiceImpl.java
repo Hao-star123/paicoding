@@ -137,27 +137,29 @@ public class DynamicWriteServiceImpl implements DynamicWriteService {
         return dynamic.getId();
     }
 
-//    /**
-//     * 删除文章
-//     *
-//     * @param dynamicId
-//     */
-//    @Override
-//    public void deleteDynamic(Long dynamicId, Long loginUserId) {
-//        DynamicDO dto = dynamicDao.getById(dynamicId);
-//        if (dto != null && !Objects.equals(dto.getUserId(), loginUserId)) {
-//            // 没有权限
-//            throw ExceptionUtil.of(StatusEnum.FORBID_ERROR_MIXED, "请确认文章是否属于您!");
-//        }
-//
-//        if (dto != null && dto.getDeleted() != YesOrNoEnum.YES.getCode()) {
-//            dto.setDeleted(YesOrNoEnum.YES.getCode());
-//            dynamicDao.updateById(dto);
-//
-//            // 发布文章删除事件
-//            SpringUtil.publishEvent(new DynamicMsgEvent<>(this, DynamicEventEnum.DELETE, dto));
-//        }
-//    }
+    /**
+     * 删除文章
+     *
+     * @param dynamicId
+     */
+    @Override
+    public void deleteDynamic(Long dynamicId, Long loginUserId) {
+        DynamicDO dto = dynamicDao.getById(dynamicId);
+        log.info("动态删除");
+        log.info("动态:{}",dto);
+        if (dto != null && !Objects.equals(dto.getUserId(), loginUserId)) {
+            // 没有权限
+            throw ExceptionUtil.of(StatusEnum.FORBID_ERROR_MIXED, "请确认文章是否属于您!");
+        }
+        log.info("拥有权限功");
+        if (dto != null && dto.getDeleted() != YesOrNoEnum.YES.getCode()) {
+            dto.setDeleted(YesOrNoEnum.YES.getCode());
+            dynamicDao.updateById(dto);
+
+            // 发布文章删除事件
+            SpringUtil.publishEvent(new DynamicMsgEvent<>(this, DynamicEventEnum.DELETE, dto));
+        }
+    }
 //    /**
 //     * 非白名单的用户，发布的文章需要先进行审核
 //     *

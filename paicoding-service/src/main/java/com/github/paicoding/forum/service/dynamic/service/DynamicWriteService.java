@@ -12,4 +12,12 @@ public interface DynamicWriteService {
      * @return 返回动态主键
      */
     Long saveDynamic(DynamicPostReq req, Long author);
+
+    /**
+     * 删除动态
+     *
+     * @param dynamicId   文章id
+     * @param loginUserId 执行操作的用户
+     */
+    void deleteDynamic(Long dynamicId, Long loginUserId);
 }
