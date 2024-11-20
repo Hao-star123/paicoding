@@ -24,7 +24,7 @@ public class UserFootDO extends BaseDO {
     private Long userId;
 
     /**
-     * 文档ID（文章/评论）
+     * 文档ID（文章/动态/评论）
      */
     private Long documentId;
 

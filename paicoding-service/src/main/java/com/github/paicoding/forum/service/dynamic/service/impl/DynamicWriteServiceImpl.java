@@ -88,6 +88,10 @@ public class DynamicWriteServiceImpl implements DynamicWriteService {
      * @return
      */
     private Long insertDynamic(DynamicDO dynamic, Set<Long> tags) {
+        if (needToReview(dynamic)) {
+            // 非白名单中的作者发布动态需要进行审核
+            dynamic.setStatus(PushStatusEnum.REVIEW.getCode());
+        }
         log.info("初入动态");
         // 1. 保存文章
         // 使用分布式id生成文章主键
@@ -123,8 +127,11 @@ public class DynamicWriteServiceImpl implements DynamicWriteService {
      */
     private Long updateDynamic(DynamicDO dynamic, Set<Long> tags) {
         // fixme 待补充动态的历史版本支持：若文章处于审核状态，则直接更新上一条记录；否则新插入一条记录
-
-        // 更新文章
+        if (needToReview(dynamic)) {
+            // 非白名单中的作者发布动态需要进行审核
+            dynamic.setStatus(PushStatusEnum.REVIEW.getCode());
+        }
+        // 更新动态
         dynamic.setUpdateTime(new Date());
         dynamicDao.updateById(dynamic);
 
@@ -133,7 +140,14 @@ public class DynamicWriteServiceImpl implements DynamicWriteService {
             dynamicTagDao.updateTags(dynamic.getId(), tags);
         }
 
-
+        // 发布动态待审核事件
+        if (dynamic.getStatus() == PushStatusEnum.ONLINE.getCode()) {
+            // 修改之后依然直接上线 （对于白名单作者而言）
+            SpringUtil.publishEvent(new DynamicMsgEvent<>(this, DynamicEventEnum.ONLINE, dynamic));
+        } else if (dynamic.getStatus() == PushStatusEnum.REVIEW.getCode()) {
+            // 非白名单作者，修改再审核中的动态，依然是待审核状态
+            SpringUtil.publishEvent(new DynamicMsgEvent<>(this, DynamicEventEnum.REVIEW, dynamic));
+        }
         return dynamic.getId();
     }
 
@@ -160,19 +174,19 @@ public class DynamicWriteServiceImpl implements DynamicWriteService {
             SpringUtil.publishEvent(new DynamicMsgEvent<>(this, DynamicEventEnum.DELETE, dto));
         }
     }
-//    /**
-//     * 非白名单的用户，发布的文章需要先进行审核
-//     *
-//     * @param dynamic
-//     * @return
-//     */
-//    private boolean needToReview(DynamicDO dynamic) {
-//        // 把 admin 用户加入白名单
-//        BaseUserInfoDTO user = ReqInfoContext.getReqInfo().getUser();
-//        if (user.getRole() != null && user.getRole().equalsIgnoreCase(UserRole.ADMIN.name())) {
-//            return false;
-//        }
-//        //fixme 临时使用文章的白名单用户判断方案
-//        return dynamic.getStatus() == PushStatusEnum.ONLINE.getCode() && !articleWhiteListService.authorInArticleWhiteList(dynamic.getUserId());
-//    }
+    /**
+     * 非白名单的用户，发布的文章需要先进行审核
+     *
+     * @param dynamic
+     * @return
+     */
+    private boolean needToReview(DynamicDO dynamic) {
+        // 把 admin 用户加入白名单
+        BaseUserInfoDTO user = ReqInfoContext.getReqInfo().getUser();
+        if (user.getRole() != null && user.getRole().equalsIgnoreCase(UserRole.ADMIN.name())) {
+            return false;
+        }
+        //fixme 临时使用文章的白名单用户判断方案
+        return dynamic.getStatus() == PushStatusEnum.ONLINE.getCode() && !articleWhiteListService.authorInArticleWhiteList(dynamic.getUserId());
+    }
 }

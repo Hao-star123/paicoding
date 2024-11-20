@@ -5,7 +5,7 @@ import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * @author YiHui
+ * @author Hao.dev
  * @date 2022/7/6
  */
 @Configuration
