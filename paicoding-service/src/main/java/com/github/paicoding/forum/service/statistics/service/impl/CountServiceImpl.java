@@ -1,6 +1,7 @@
 package com.github.paicoding.forum.service.statistics.service.impl;
 
 import com.github.paicoding.forum.api.model.vo.user.dto.ArticleFootCountDTO;
+import com.github.paicoding.forum.api.model.vo.user.dto.DynamicFootCountDTO;
 import com.github.paicoding.forum.api.model.vo.user.dto.UserStatisticInfoDTO;
 import com.github.paicoding.forum.core.cache.RedisClient;
 import com.github.paicoding.forum.core.util.MapUtils;
@@ -91,6 +92,17 @@ public class CountServiceImpl implements CountService {
     public ArticleFootCountDTO queryArticleStatisticInfo(Long articleId) {
         Map<String, Integer> ans = RedisClient.hGetAll(CountConstants.ARTICLE_STATISTIC_INFO + articleId, Integer.class);
         ArticleFootCountDTO info = new ArticleFootCountDTO();
+        info.setPraiseCount(ans.getOrDefault(CountConstants.PRAISE_COUNT, 0));
+        info.setCollectionCount(ans.getOrDefault(CountConstants.COLLECTION_COUNT, 0));
+        info.setCommentCount(ans.getOrDefault(CountConstants.COMMENT_COUNT, 0));
+        info.setReadCount(ans.getOrDefault(CountConstants.READ_COUNT, 0));
+        return info;
+    }
+
+    @Override
+    public DynamicFootCountDTO queryDynamicStatisticInfo(Long dynamicId) {
+        Map<String, Integer> ans = RedisClient.hGetAll(CountConstants.ARTICLE_STATISTIC_INFO + dynamicId, Integer.class);
+        DynamicFootCountDTO info = new DynamicFootCountDTO();
         info.setPraiseCount(ans.getOrDefault(CountConstants.PRAISE_COUNT, 0));
         info.setCollectionCount(ans.getOrDefault(CountConstants.COLLECTION_COUNT, 0));
         info.setCommentCount(ans.getOrDefault(CountConstants.COMMENT_COUNT, 0));

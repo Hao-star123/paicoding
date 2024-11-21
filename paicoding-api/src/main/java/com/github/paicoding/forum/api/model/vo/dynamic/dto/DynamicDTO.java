@@ -1,8 +1,8 @@
 package com.github.paicoding.forum.api.model.vo.dynamic.dto;
 
 import com.github.paicoding.forum.api.model.enums.DynamicReadTypeEnum;
-import com.github.paicoding.forum.api.model.vo.article.dto.CategoryDTO;
-import com.github.paicoding.forum.api.model.vo.article.dto.TagDTO;
+import com.github.paicoding.forum.api.model.vo.dynamic.dto.CategoryDTO;
+import com.github.paicoding.forum.api.model.vo.dynamic.dto.TagDTO;
 
 import com.github.paicoding.forum.api.model.vo.user.dto.DynamicFootCountDTO;
 import com.github.paicoding.forum.api.model.vo.user.dto.SimpleUserInfoDTO;

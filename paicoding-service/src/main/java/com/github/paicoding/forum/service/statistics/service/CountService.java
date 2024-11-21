@@ -1,6 +1,7 @@
 package com.github.paicoding.forum.service.statistics.service;
 
 import com.github.paicoding.forum.api.model.vo.user.dto.ArticleFootCountDTO;
+import com.github.paicoding.forum.api.model.vo.user.dto.DynamicFootCountDTO;
 import com.github.paicoding.forum.api.model.vo.user.dto.UserStatisticInfoDTO;
 
 /**
@@ -56,6 +57,13 @@ public interface CountService {
      */
     ArticleFootCountDTO queryArticleStatisticInfo(Long articleId);
 
+    /**
+     * 查询动态相关的统计信息
+     *
+     * @param dynamicId
+     * @return 返回文章的 收藏、点赞、评论、阅读数
+     */
+    DynamicFootCountDTO queryDynamicStatisticInfo(Long dynamicId);
 
     /**
      * 文章计数+1

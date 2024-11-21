@@ -2,7 +2,7 @@ package com.github.paicoding.forum.service.dynamic.converter;
 
 import com.github.paicoding.forum.api.model.enums.DynamicReadTypeEnum;
 import com.github.paicoding.forum.api.model.enums.YesOrNoEnum;
-import com.github.paicoding.forum.api.model.vo.article.dto.CategoryDTO;
+import com.github.paicoding.forum.api.model.vo.dynamic.dto.CategoryDTO;
 import com.github.paicoding.forum.api.model.vo.dynamic.DynamicPostReq;
 import com.github.paicoding.forum.api.model.vo.dynamic.dto.DynamicDTO;
 import com.github.paicoding.forum.service.dynamic.repository.entity.DynamicDO;

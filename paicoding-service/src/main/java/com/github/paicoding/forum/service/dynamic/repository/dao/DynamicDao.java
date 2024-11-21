@@ -11,7 +11,7 @@ import com.github.paicoding.forum.api.model.context.ReqInfoContext;
 import com.github.paicoding.forum.api.model.vo.dynamic.dto.DynamicDTO;
 import com.github.paicoding.forum.api.model.vo.user.dto.BaseUserInfoDTO;
 import com.github.paicoding.forum.core.permission.UserRole;
-import com.github.paicoding.forum.service.article.repository.entity.ReadCountDO;
+import com.github.paicoding.forum.service.dynamic.repository.entity.ReadCountDO;
 import com.github.paicoding.forum.service.dynamic.converter.DynamicConverter;
 import com.github.paicoding.forum.service.dynamic.repository.mapper.DynamicMapper;
 
@@ -90,46 +90,47 @@ public class DynamicDao extends ServiceImpl<DynamicMapper,DynamicDO> {
 //        // 作者本人和admin超管可以看到审核内容
 //        return user.getUserId().equals(dynamic.getUserId()) || (user.getRole() != null && user.getRole().equalsIgnoreCase(UserRole.ADMIN.name()));
 //    }
-//    /**
-//     * 根据相同的类目 + 标签进行推荐
-//     *
-//     * @param categoryId
-//     * @param tagIds
-//     * @return
-//     */
-//    public List<DynamicDO> listRelatedDynamicsOrderByReadCount(Long categoryId, List<Long> tagIds, PageParam pageParam) {
-//        List<ReadCountDO> list = baseMapper.listDynamicByCategoryAndTags(categoryId, tagIds, pageParam);
-//        if (CollectionUtils.isEmpty(list)) {
-//            return new ArrayList<>();
-//        }
-//
-//        List<Long> ids = list.stream().map(ReadCountDO::getDocumentId).collect(Collectors.toList());
-//        List<DynamicDO> result = baseMapper.selectBatchIds(ids);
-//        result.sort((o1, o2) -> {
-//            int i1 = ids.indexOf(o1.getId());
-//            int i2 = ids.indexOf(o2.getId());
-//            return Integer.compare(i1, i2);
-//        });
-//        return result;
-//    }
-//    public List<DynamicDO> listDynamicsByCategoryId(Long categoryId, PageParam pageParam) {
-//        if (categoryId != null && categoryId <= 0) {
-//            // 分类不存在时，表示查所有
-//            categoryId = null;
-//        }
-//        LambdaQueryWrapper<DynamicDO> query = Wrappers.lambdaQuery();
-//        query.eq(DynamicDO::getDeleted, YesOrNoEnum.NO.getCode())
-//                .eq(DynamicDO::getStatus, PushStatusEnum.ONLINE.getCode());
-//
-//        // 如果分页中置顶的四条数据，需要加上官方的查询条件
-//        // 说明是查询官方的文章，非置顶的文章，只限制全部分类
-//        if (categoryId == null && pageParam.getPageSize() == PageParam.TOP_PAGE_SIZE) {
-//            query.eq(DynamicDO::getOfficalStat, OfficalStatEnum.OFFICAL.getCode());
-//        }
-//
-//        Optional.ofNullable(categoryId).ifPresent(cid -> query.eq(DynamicDO::getCategoryId, cid));
-//        query.last(PageParam.getLimitSql(pageParam))
-//                .orderByDesc(DynamicDO::getToppingStat, DynamicDO::getCreateTime);
-//        return baseMapper.selectList(query);
-//    }
+    /**
+     * 根据相同的类目 + 标签进行推荐
+     *
+     * @param categoryId
+     * @param tagIds
+     * @return
+     */
+    public List<DynamicDO> listRelatedDynamicsOrderByReadCount(Long categoryId, List<Long> tagIds, PageParam pageParam) {
+        List<ReadCountDO> list = baseMapper.listDynamicByCategoryAndTags(categoryId, tagIds, pageParam);
+        if (CollectionUtils.isEmpty(list)) {
+            return new ArrayList<>();
+        }
+
+        List<Long> ids = list.stream().map(ReadCountDO::getDocumentId).collect(Collectors.toList());
+        List<DynamicDO> result = baseMapper.selectBatchIds(ids);
+        result.sort((o1, o2) -> {
+            int i1 = ids.indexOf(o1.getId());
+            int i2 = ids.indexOf(o2.getId());
+            return Integer.compare(i1, i2);
+        });
+        return result;
+    }
+    public List<DynamicDO> listDynamicsByCategoryId(Long categoryId, PageParam pageParam) {
+        if (categoryId != null && categoryId <= 0) {
+            // 分类不存在时，表示查所有
+            categoryId = null;
+        }
+        //仅查询未删除已上线的动态
+        LambdaQueryWrapper<DynamicDO> query = Wrappers.lambdaQuery();
+        query.eq(DynamicDO::getDeleted, YesOrNoEnum.NO.getCode())
+                .eq(DynamicDO::getStatus, PushStatusEnum.ONLINE.getCode());
+
+        // 如果分页中置顶的四条数据，需要加上官方的查询条件
+        // 说明是查询官方的文章，非置顶的文章，只限制全部分类
+        if (categoryId == null && pageParam.getPageSize() == PageParam.TOP_PAGE_SIZE) {
+            query.eq(DynamicDO::getOfficalStat, OfficalStatEnum.OFFICAL.getCode());
+        }
+
+        Optional.ofNullable(categoryId).ifPresent(cid -> query.eq(DynamicDO::getCategoryId, cid));
+        query.last(PageParam.getLimitSql(pageParam))
+                .orderByDesc(DynamicDO::getToppingStat, DynamicDO::getCreateTime);
+        return baseMapper.selectList(query);
+    }
 }
